@@ -1,0 +1,76 @@
+paths:
+  reference_root: E:/Robot-Origami-Challenge/DTW_Labelling/sample_reference_annotations
+  target_root: E:/Robot-Origami-Challenge/DTW_Labelling/target_episode
+  output_checkpoint_dir: E:/Robot-Origami-Challenge/DTW_Labelling/target_episode/checkpoints_tactile_balanced
+  feature_cache_dir: E:/Robot-Origami-Challenge/DTW_Labelling/feature_cache
+  debug_dir: E:/Robot-Origami-Challenge/DTW_Labelling/debug
+  dino_model_dir: E:/Robot-Origami-Challenge/Dinov3_VitH/models/dinov3-vith16plus-pretrain-lvd1689m
+
+data:
+  stride: 10
+  frame_offset: 0
+  modalities:
+    ooi_zoom:
+      folder: OOI_zoom
+      kind: video_dino
+      weight: 0.4
+    wrist_left:
+      folder: wrist_left
+      kind: video_dino
+      weight: 0.15
+    wrist_right:
+      folder: wrist_right
+      kind: video_dino
+      weight: 0.15
+    tactile_60d:
+      folder: tactile_60D
+      kind: tactile_json
+      weight: 0.2
+  required_reference_folders:
+    - checkpoints
+    - OOI_zoom
+    - wrist_left
+    - wrist_right
+    - tactile_60D
+  required_target_folders:
+    - OOI_zoom
+    - wrist_left
+    - wrist_right
+    - tactile_60D
+
+dino:
+  resize_size: 480
+  batch_size: 1
+  dtype: float16
+  embedding: cls
+  trust_remote_code: false
+  local_files_only: true
+
+dtw:
+  top_k: 10
+  temperature: 0.08
+  boundary_source_window: 3
+  save_debug_for_top_k: 0
+  max_matrix_image_pixels: 1600
+
+fusion:
+  l2_normalize_each_modality: true
+  l2_normalize_fused_feature: true
+  tactile_normalization: global_zscore
+
+boundary_refinement:
+  enabled: true
+  radius_original_frames: 20
+  prototype_window_original_frames: 40
+  feature_sources:
+    - ooi_zoom
+    - tactile_60d
+  source_weights:
+    ooi_zoom: 0.4
+    tactile_60d: 0.4
+  min_segment_original_frames: 1
+
+output:
+  write_alignment_jsonl: true
+  write_reference_scores_csv: true
+  include_per_reference_boundary_votes: true

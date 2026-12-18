@@ -1,0 +1,18 @@
+# Local dataset and annotations
+/sample_reference_annotations/
+/target_episode/
+
+# Generated features and debugging outputs
+/feature_cache/
+/debug/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Video files anywhere in the repo
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
